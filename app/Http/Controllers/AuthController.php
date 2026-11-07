@@ -49,7 +49,7 @@ class AuthController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255',
             'alamat' => 'required|string',
-            'no_ktp' => 'required|numeric|unique:users,no_ktp',
+            'no_ktp' => 'required|numeric|digits_between:1,16|unique:users,no_ktp',
             'no_hp' => 'required|numeric',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6|confirmed'

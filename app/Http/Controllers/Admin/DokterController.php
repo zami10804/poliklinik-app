@@ -51,12 +51,14 @@ class DokterController extends Controller
 
     public function edit(User $dokter)
     {
+        abort_unless($dokter->role === 'dokter', 404);
         $polis = Poli::all();
         return view('admin.dokter.edit', compact('dokter', 'polis'));
     }
 
     public function update(Request $request, User $dokter)
     {
+        abort_unless($dokter->role === 'dokter', 404);
         $request->validate([
             'nama' => 'required|string|max:255',
             'alamat' => 'required|string',
@@ -88,6 +90,7 @@ class DokterController extends Controller
 
     public function destroy(User $dokter)
     {
+        abort_unless($dokter->role === 'dokter', 404);
         $dokter->delete();
 
         return redirect()->route('dokter.index')

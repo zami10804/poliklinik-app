@@ -54,11 +54,15 @@ class PasienController extends Controller
 
     public function edit(User $pasien)
     {
+        abort_unless($pasien->role === 'pasien', 404);
+
         return view('admin.pasien.edit', compact('pasien'));
     }
 
     public function update(Request $request, User $pasien)
     {
+        abort_unless($pasien->role === 'pasien', 404);
+
         $request->validate([
             'nama' => 'required|string|max:255',
             'alamat' => 'required|string',
@@ -89,6 +93,8 @@ class PasienController extends Controller
 
     public function destroy(User $pasien)
     {
+        abort_unless($pasien->role === 'pasien', 404);
+
         $pasien->delete();
         return redirect()
             ->route('pasien.index')

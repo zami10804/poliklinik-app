@@ -18,8 +18,9 @@
     <div class="card bg-base-100 shadow-md rounded-2xl border border-slate-200">
         <div class="card-body p-8">
 
-            <form action="{{ route('obat.store') }}" method="POST">
-                @csrf
+                <<form action="{{ route('obat.update', $obat->id) }}" method="POST">
+                    @csrf
+                    @method('PUT')
 
                 {{-- Grid --}}
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -55,24 +56,21 @@
                 </div>
 
                 {{-- Harga --}}
-                <div class="mb-8">
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">
-                        Harga <span class="text-red-500">*</span>
-                    </label>
-
-                    <div class="flex items-center border-2 rounded-lg p-2 px-4 py-2
-                                focus-within:border-primary">
-                        <span class="text-slate-500 text-sm font-semibold mr-2">
-                            Rp
-                        </span>
-                        <input type="number" name="harga" value="{{ old('harga') }}" placeholder="0" min="0" step="1"
-                            class="w-full focus:outline-none
-                                      @error('harga') border-red-500 @enderror" required>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Harga <span class="text-red-500">*</span></label>
+                        <div class="flex items-center border-2 rounded-lg px-4 py-2 focus-within:border-primary @error('harga') border-red-500 @enderror">
+                            <span class="text-slate-500 text-sm font-semibold mr-2">Rp</span>
+                            <input type="number" name="harga" value="{{ old('harga') }}" placeholder="0" min="0" step="1" class="w-full focus:outline-none" required>
+                        </div>
+                        @error('harga') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                     </div>
-
-                    @error('harga')
-                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
-                    @enderror
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Stok <span class="text-red-500">*</span></label>
+                        <input type="number" name="stok" value="{{ old('stok') }}" placeholder="0" min="0" step="1"
+                            class="w-full px-4 py-2 border-2 rounded-lg focus:border-primary focus:outline-none @error('stok') border-red-500 @enderror" required>
+                        @error('stok') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
                 </div>
 
                 {{-- Buttons --}}

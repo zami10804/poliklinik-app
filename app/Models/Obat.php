@@ -9,10 +9,19 @@ class Obat extends Model
     protected $table = 'obat';
 
     protected $fillable = [
-        'nama_obat',
-        'kemasan',
-        'harga',
+    'nama_obat',
+    'kemasan',
+    'harga',
+    'stok',
+];
+
+protected function casts(): array
+{
+    return [
+        'harga' => 'integer',
+        'stok' => 'integer',
     ];
+}
 
     public function detailPeriksas()
     {

@@ -1,3 +1,4 @@
+
 <x-layouts.app title="Daftar Poli">
 
     <div class="flex items-center justify-center px-4">
@@ -52,7 +53,8 @@
                             <select name="id_poli" id="poliSelect" class="w-full border-2 rounded-lg p-2">
                                 <option value="">-- Pilih Poli --</option>
                                 @foreach ($polis as $poli)
-                                <option value="{{ $poli->id }}">
+                                <option value="{{ $poli->id }}"
+                                    {{ old('id_poli') == $poli->id ? 'selected' : '' }}>
                                     {{ $poli->nama_poli }}
                                 </option>
                                 @endforeach
@@ -70,9 +72,12 @@
                                 <option value="">-- Pilih Jadwal --</option>
 
                                 @foreach ($jadwals as $jadwal)
-                                <option value="{{ $jadwal->id }}" data-poli="{{ $jadwal->dokter->id_poli ?? '' }}">
-                                    {{ $jadwal->hari }} | 
-                                    {{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }} | 
+                                <option value="{{ $jadwal->id }}"
+                                    data-poli="{{ $jadwal->dokter->id_poli ?? '' }}"
+                                    {{ old('id_jadwal') == $jadwal->id ? 'selected' : '' }}>
+                                    {{ $jadwal->hari }} |
+                                    {{ $jadwal->jam_mulai }} -
+                                    {{ $jadwal->jam_selesai }} |
                                     Dr. {{ $jadwal->dokter->nama ?? '--' }}
                                 </option>
                                 @endforeach
@@ -86,7 +91,7 @@
                                 Keluhan
                             </label>
                             <textarea name="keluhan" rows="3" class="w-full border-2 rounded-lg p-2"
-                                placeholder="Tulis keluhan anda..."></textarea>
+                                placeholder="Tulis keluhan anda...">{{ old('keluhan') }}</textarea>
                         </div>
 
                         <div class="flex justify-end">
@@ -109,26 +114,35 @@
             const jadwalSelect = document.getElementById("jadwalSelect");
             const jadwalOptions = jadwalSelect.querySelectorAll("option");
 
-            poliSelect.addEventListener("change", function(){
-                let poliId = this.value;
-                
-                jadwalSelect.value = ""; // Reset pilihan jadwal
+            function filterJadwal(resetPilihan = false) {
+                let poliId = poliSelect.value;
+
+                if (resetPilihan) {
+                    jadwalSelect.value = "";
+                }
 
                 jadwalOptions.forEach(option => {
                     // Opsi default "-- Pilih Jadwal --" selalu ditampilkan
                     if(option.value === ""){
-                        option.style.display = "block";
+                        option.hidden = false;
                         return;
                     }
 
                     // Tampilkan hanya jika data-poli cocok dengan poli yang dipilih
-                    if(option.getAttribute("data-poli") === poliId){
-                        option.style.display = "block";
+                    if(option.getAttribute("data-poli") === poliId && poliId !== ""){
+                        option.hidden = false;
                     } else {
-                        option.style.display = "none";
+                        option.hidden = true;
                     }
                 });
+            }
+
+            poliSelect.addEventListener("change", function(){
+                filterJadwal(true);
             });
+
+            // Filter jadwal saat halaman pertama kali dimuat
+            filterJadwal();
         });
     </script>
     @endpush

@@ -30,11 +30,16 @@
                         @foreach ($obats as $obat)
                             <option value="{{ $obat->id }}"
                                 data-nama="{{ $obat->nama_obat }}"
-                                data-harga="{{ $obat->harga }}">
+                                data-harga="{{ $obat->harga }}"
+                                @disabled($obat->stok < 1)>
                                 {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }}
+                                ({{ $obat->stok < 1 ? 'stok habis' : 'stok ' . $obat->stok }})
                             </option>
                         @endforeach
                     </select>
+                    @error('obat_json')
+                    <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Obat Terpilih --}}
@@ -45,7 +50,6 @@
 
                     <ul id="obat-terpilih" class="flex flex-col gap-2 mb-2 min-h-[48px]"></ul>
 
-                    <input type="hidden" name="biaya_periksa" id="biaya_periksa" value="0">
                     <input type="hidden" name="obat_json" id="obat_json">
                 </div>
 
@@ -89,14 +93,12 @@
     <script>
         const selectObat = document.getElementById('select-obat');
         const listObat = document.getElementById('obat-terpilih');
-        const inputBiaya = document.getElementById('biaya_periksa');
         const inputObatJson = document.getElementById('obat_json');
         const totalHargaEl = document.getElementById('total-harga');
 
         let daftarObat = [];
 
-        selectObat.addEventListener('change', () => {
-            const selectedOption = selectObat.options[selectObat.selectedIndex];
+        function tambahObat(selectedOption) {
             const id = selectedOption.value;
             const nama = selectedOption.dataset.nama;
             const harga = parseInt(selectedOption.dataset.harga || 0);
@@ -105,6 +107,10 @@
 
             daftarObat.push({ id, nama, harga });
             renderObat();
+        }
+
+        selectObat.addEventListener('change', () => {
+            tambahObat(selectObat.options[selectObat.selectedIndex]);
             selectObat.selectedIndex = 0;
         });
 
@@ -128,7 +134,6 @@
                 listObat.appendChild(item);
             });
 
-            inputBiaya.value = total;
             totalHargaEl.textContent = `Rp ${total.toLocaleString()}`;
             inputObatJson.value = JSON.stringify(daftarObat.map(o => o.id));
         }
@@ -137,6 +142,12 @@
             daftarObat.splice(index, 1);
             renderObat();
         }
+
+        // Pulihkan pilihan obat setelah validasi gagal (obat yang stoknya habis dilewati)
+        const pilihanLama = JSON.parse(@json(old('obat_json')) || '[]');
+        [...selectObat.options]
+            .filter(o => o.value && !o.disabled && pilihanLama.includes(o.value))
+            .forEach(tambahObat);
     </script>
 
 </x-layouts.app>

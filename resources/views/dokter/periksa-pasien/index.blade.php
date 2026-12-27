@@ -29,6 +29,7 @@
                             <th class="px-6 py-4">ID</th>
                             <th class="px-6 py-4">Pasien</th>
                             <th class="px-6 py-4">Keluhan</th>
+                            <th class="px-6 py-4">Tanggal Jadwal</th>
                             <th class="px-6 py-4">No Antrian</th>
                             <th class="px-6 py-4 text-right">Aksi</th>
                         </tr>
@@ -52,6 +53,10 @@
                             </td>
 
                             <td class="px-6 py-4 text-slate-500">
+                                {{ $dp->tgl_jadwal?->locale('id')->translatedFormat('l, d M Y') ?? $dp->jadwalPeriksa->hari }}
+                            </td>
+
+                            <td class="px-6 py-4 text-slate-500">
                                 {{ $dp->no_antrian }}
                             </td>
 
@@ -72,7 +77,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="text-center py-14 text-slate-400">
+                            <td colspan="6" class="text-center py-14 text-slate-400">
                                 <div class="flex flex-col items-center justify-center gap-2">
                                     <i class="fas fa-inbox text-3xl"></i>
                                     <span>Tidak ada data pasien periksa</span>

@@ -9,6 +9,14 @@ use Tests\TestCase;
 
 class PoliklinikTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
+
     public function test_guest_is_redirected_when_accessing_admin(): void
     {
         $response = $this->get('/admin/dashboard');

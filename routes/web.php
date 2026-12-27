@@ -51,7 +51,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::resource('dokter', DokterController::class);
     Route::resource('pasien', PasienController::class);
     Route::resource('obat', ObatController::class);
-    Route::resource('jadwal_periksa', JadwalPeriksaController::class);
 
     Route::get('/export/{jenis}/{format}', [ExportController::class, 'export'])
         ->whereIn('jenis', ['dokter', 'pasien', 'obat'])

@@ -16,7 +16,7 @@
                             <th class="px-6 py-4">No</th>
                             <th class="px-6 py-4">Poli</th>
                             <th class="px-6 py-4">Dokter</th>
-                            <th class="px-6 py-4">Jadwal</th>
+                            <th class="px-6 py-4">Tanggal Jadwal</th>
                             <th class="px-6 py-4 text-center">No. Antrian</th>
                             <th class="px-6 py-4">Status</th>
                             <th class="px-6 py-4 text-right">Aksi</th>
@@ -35,7 +35,7 @@
                             <td class="px-6 py-4">
                                 @if($jadwal)
                                 <div class="font-medium text-slate-800">
-                                    {{ $jadwal->hari }},
+                                    {{ $item->tgl_jadwal?->locale('id')->translatedFormat('l, d M Y') ?? $jadwal->hari }},
                                     {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') }} –
                                     {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}
                                 </div>

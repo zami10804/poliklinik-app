@@ -32,7 +32,6 @@
 
                     <form action="{{ route('pasien.daftar.submit') }}" method="POST">
                         @csrf
-                        <input type="hidden" name="id_pasien" value="{{ $user->id }}">
 
                         {{-- Nomor RM --}}
                         <div class="mb-4">
@@ -88,10 +87,10 @@
                         {{-- Keluhan --}}
                         <div class="mb-6">
                             <label class="font-semibold block mb-1">
-                                Keluhan
+                                Keluhan <span class="text-red-500">*</span>
                             </label>
                             <textarea name="keluhan" rows="3" class="w-full border-2 rounded-lg p-2"
-                                placeholder="Tulis keluhan anda...">{{ old('keluhan') }}</textarea>
+                                placeholder="Tulis keluhan anda..." required>{{ old('keluhan') }}</textarea>
                         </div>
 
                         <div class="flex justify-end">

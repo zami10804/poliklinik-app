@@ -24,10 +24,10 @@
                     <div class="flex gap-2"><span class="w-40 text-slate-500 font-medium">Poli</span><span class="text-slate-800 font-semibold">{{ $jadwal?->dokter?->poli?->nama_poli ?? '-' }}</span></div>
                     <div class="flex gap-2"><span class="w-40 text-slate-500 font-medium">Dokter</span><span class="text-slate-800">{{ $jadwal?->dokter?->nama ?? '-' }}</span></div>
                     <div class="flex gap-2">
-                        <span class="w-40 text-slate-500 font-medium">Jadwal</span>
+                        <span class="w-40 text-slate-500 font-medium">Tanggal Jadwal</span>
                         <span class="text-slate-800">
                             @if($jadwal)
-                            {{ $jadwal->hari }}, {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') }} – {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}
+                            {{ $daftar->tgl_jadwal?->locale('id')->translatedFormat('l, d M Y') ?? $jadwal->hari }}, {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') }} – {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}
                             @else
                             -
                             @endif

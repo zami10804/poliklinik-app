@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\JadwalPeriksa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class JadwalPeriksaController extends Controller
 {
@@ -20,11 +21,7 @@ class JadwalPeriksaController extends Controller
     }
 
     public function store(Request $request){
-        $request->validate([
-            'hari' => 'required',
-            'jam_mulai' => 'required',
-            'jam_selesai' => 'required'
-        ]);
+        $this->validasi($request);
 
         JadwalPeriksa::create([
             'id_dokter' => Auth::id(),
@@ -39,18 +36,14 @@ class JadwalPeriksaController extends Controller
     }
 
     public function edit($id){
-        $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
+        $jadwalPeriksa = $this->jadwalMilikDokter($id);
         return view('dokter.jadwal-periksa.edit', compact('jadwalPeriksa'));
     }
 
     public function update(Request $request, string $id){
-        $request->validate([
-            'hari' => 'required',
-            'jam_mulai' => 'required',
-            'jam_selesai' => 'required'
-        ]);
+        $this->validasi($request);
 
-        $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
+        $jadwalPeriksa = $this->jadwalMilikDokter($id);
         $jadwalPeriksa->update([
             'hari' => $request->hari,
             'jam_mulai' => $request->jam_mulai,
@@ -63,11 +56,29 @@ class JadwalPeriksaController extends Controller
     }
 
     public function destroy(string $id){
-        $jadwalPeriksa = JadwalPeriksa::findOrFail($id);
+        $jadwalPeriksa = $this->jadwalMilikDokter($id);
         $jadwalPeriksa->delete();
 
         return redirect()->route('jadwal-periksa.index')
             ->with('message', 'Berhasil Melakukan Hapus Data')
             ->with('type', 'success');
+    }
+
+    // Jadwal milik dokter lain dianggap tidak ditemukan (404)
+    private function jadwalMilikDokter(string $id): JadwalPeriksa
+    {
+        return JadwalPeriksa::where('id_dokter', Auth::id())->findOrFail($id);
+    }
+
+    private function validasi(Request $request): void
+    {
+        $request->validate([
+            'hari' => ['required', Rule::in(JadwalPeriksa::HARI)],
+            'jam_mulai' => 'required|date_format:H:i,H:i:s',
+            'jam_selesai' => 'required|date_format:H:i,H:i:s|after:jam_mulai',
+        ], [
+            'hari.in' => 'Hari yang dipilih tidak valid.',
+            'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
+        ]);
     }
 }

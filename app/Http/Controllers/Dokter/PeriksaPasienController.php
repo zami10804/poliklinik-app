@@ -9,17 +9,18 @@ use App\Models\Obat;
 use App\Models\Periksa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PeriksaPasienController extends Controller
 {
+    private const JASA_DOKTER = 150000;
+
     public function index()
     {
-        $dokterId = Auth::id();
-
-        $daftarPasien = DaftarPoli::with(['pasien', 'jadwalPeriksa', 'periksas'])
-            ->whereHas('jadwalPeriksa', function ($query) use ($dokterId) {
-                $query->where('id_dokter', $dokterId);
-            })
+        $daftarPasien = $this->pendaftaranDokter()
+            ->with(['pasien', 'jadwalPeriksa', 'periksas'])
+            ->orderBy('tgl_jadwal')
             ->orderBy('no_antrian')
             ->get();
 
@@ -28,38 +29,93 @@ class PeriksaPasienController extends Controller
 
     public function create($id)
     {
-        $obats = Obat::all();
+        $daftar = $this->pendaftaranDokter()->findOrFail($id);
+
+        if ($daftar->periksas()->exists()) {
+            return redirect()
+                ->route('periksa-pasien.index')
+                ->with('error', 'Pasien ini sudah diperiksa.');
+        }
+
+        $obats = Obat::orderBy('nama_obat')->get();
+
         return view('dokter.periksa-pasien.create', compact('obats', 'id'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'obat_json' => 'required',
+        $validated = $request->validate([
+            'id_daftar_poli' => 'required|integer',
+            'obat_json' => 'required|json',
             'catatan' => 'nullable|string',
-            'biaya_periksa' => 'required|integer',
+        ], [
+            'obat_json.required' => 'Pilih minimal satu obat.',
+            'obat_json.json' => 'Data obat tidak valid.',
         ]);
 
-        $obatIds = json_decode($request->obat_json, true);
+        $obatIds = collect(json_decode($validated['obat_json'], true))
+            ->filter(fn ($id) => is_numeric($id))
+            ->map(fn ($id) => (int) $id)
+            ->unique();
 
-        $periksa = Periksa::create([
-            'id_daftar_poli' => $request->id_daftar_poli,
-            'tgl_periksa' => now(),
-            'catatan' => $request->catatan,
-            'biaya_periksa' => $request->biaya_periksa + 150000,
-        ]);
+        if ($obatIds->isEmpty()) {
+            throw ValidationException::withMessages(['obat_json' => 'Pilih minimal satu obat.']);
+        }
 
-        if (is_array($obatIds)) {
-            foreach ($obatIds as $idObat) {
-                DetailPeriksa::create([
-                    'id_periksa' => $periksa->id,
-                    'id_obat' => $idObat,
+        // Transaksi: jika satu langkah gagal, pemeriksaan, resep, dan stok batal semua
+        DB::transaction(function () use ($validated, $obatIds) {
+            // Baris dikunci agar dua permintaan bersamaan tidak memeriksa pendaftaran yang sama
+            $daftar = $this->pendaftaranDokter()
+                ->lockForUpdate()
+                ->findOrFail($validated['id_daftar_poli']);
+
+            if ($daftar->periksas()->exists()) {
+                throw ValidationException::withMessages(['id_daftar_poli' => 'Pasien ini sudah diperiksa.']);
+            }
+
+            // Stok dikunci sampai transaksi selesai agar tidak bisa menjadi minus
+            $obats = Obat::whereIn('id', $obatIds)->orderBy('id')->lockForUpdate()->get();
+
+            if ($obats->count() !== $obatIds->count()) {
+                throw ValidationException::withMessages(['obat_json' => 'Ada obat yang tidak ditemukan.']);
+            }
+
+            $habis = $obats->where('stok', '<', 1);
+
+            if ($habis->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'obat_json' => 'Stok obat habis: ' . $habis->pluck('nama_obat')->join(', ') . '.',
                 ]);
             }
-        }
+
+            // Biaya dihitung dari harga di database, bukan dari nilai kiriman form
+            $periksa = Periksa::create([
+                'id_daftar_poli' => $daftar->id,
+                'tgl_periksa' => now(),
+                'catatan' => $validated['catatan'] ?? null,
+                'biaya_periksa' => $obats->sum('harga') + self::JASA_DOKTER,
+            ]);
+
+            foreach ($obats as $obat) {
+                DetailPeriksa::create([
+                    'id_periksa' => $periksa->id,
+                    'id_obat' => $obat->id,
+                ]);
+
+                $obat->decrement('stok');
+            }
+        });
 
         return redirect()
             ->route('periksa-pasien.index')
             ->with('success', 'Data periksa berhasil disimpan.');
+    }
+
+    // Hanya pendaftaran pada jadwal milik dokter yang sedang login
+    private function pendaftaranDokter()
+    {
+        return DaftarPoli::whereHas('jadwalPeriksa', function ($query) {
+            $query->where('id_dokter', Auth::id());
+        });
     }
 }

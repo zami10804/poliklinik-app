@@ -11,9 +11,17 @@ class DaftarPoli extends Model
     protected $fillable = [
         'id_pasien',
         'id_jadwal',
+        'tgl_jadwal',
         'keluhan',
         'no_antrian'
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'tgl_jadwal' => 'date',
+        ];
+    }
 
     public function pasien()
     {
